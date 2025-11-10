@@ -1,0 +1,978 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Meal Mess 2.0 — Fitness & Nutrition (Neon)</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect rx='20' width='100' height='100' fill='%230b2130'/><circle cx='50' cy='50' r='26' fill='%2300ffd7' fill-opacity='0.12' /><text x='50' y='58' font-size='36' text-anchor='middle' fill='%23ffffff'>MM</text></svg>">
+<style>
+  /* ====== Variables & reset ====== */
+  :root{
+    --bg:#071021;
+    --panel:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    --muted:rgba(255,255,255,0.55);
+    --accent:#24ffd9;
+    --accent-2:#7af0ff;
+    --glass: rgba(255,255,255,0.03);
+    --card-radius:14px;
+    --gap:14px;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body,#app{height:100%}
+  body{
+    background: radial-gradient(1200px 500px at 10% 0%, rgba(12,48,60,0.22), transparent 5%), 
+                linear-gradient(180deg,#071021 0%, #07182b 60%);
+    color:#eaf6f3;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    overflow-y:auto;
+    padding:28px;
+  }
+
+  /* ====== layout ====== */
+  .wrap{
+    display:grid;
+    grid-template-columns: 320px 1fr;
+    gap:28px;
+    max-width:1300px;
+    margin:0 auto;
+    align-items:start;
+  }
+
+  /* ====== sidebar ====== */
+  .sidebar{
+    position:sticky; top:28px;
+    height:calc(100vh - 56px);
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:var(--card-radius);
+    padding:18px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    box-shadow: 0 6px 30px rgba(2,7,13,0.7), inset 0 1px 0 rgba(255,255,255,0.02);
+    overflow:auto;
+  }
+
+  .logo{
+    display:flex; align-items:center; gap:12px;
+  }
+  .logo svg{width:52px;height:52px;filter: drop-shadow(0 10px 22px rgba(0,255,217,0.08));}
+  .brand{
+    font-weight:800; letter-spacing:0.3px;
+  }
+  .brand-sub{font-size:12px;color:var(--muted); font-weight:600}
+
+  /* nav */
+  nav{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .nav-btn{
+    display:flex; align-items:center; gap:10px;
+    padding:12px 14px;
+    border-radius:12px;
+    background:transparent;
+    border:1px solid rgba(255,255,255,0.03);
+    cursor:pointer;
+    font-weight:700;
+    color: #dffcf6;
+    transition: all 220ms cubic-bezier(.2,.9,.3,1);
+    position:relative;
+    overflow:hidden;
+  }
+  .nav-btn:hover{ transform: translateX(6px); box-shadow: 0 8px 30px rgba(46,255,208,0.04); border-color: rgba(46,255,208,0.12); }
+  .nav-btn.active{
+    background: linear-gradient(90deg, rgba(36,255,217,0.06), rgba(122,240,255,0.03));
+    border-color: rgba(36,255,217,0.16);
+    box-shadow: 0 14px 40px rgba(36,255,217,0.04), 0 0 30px rgba(36,255,217,0.03) inset;
+  }
+  .nav-ico{ width:28px; height:28px; display:grid; place-items:center; font-weight:900; color:var(--accent); }
+  .nav-arrow{ margin-left:auto; width:24px; height:24px; border-radius:50%; background: rgba(255,255,255,0.02); display:grid; place-items:center; color:var(--muted); font-weight:900; }
+
+  /* neon follower small indicator inside sidebar nav active */
+  .neon-indicator{
+    position:absolute; right:8px; top:8px; width:18px; height:18px; border-radius:50%;
+    box-shadow: 0 0 20px rgba(36,255,217,0.28), 0 0 40px rgba(122,240,255,0.07);
+    background: radial-gradient(circle at 30% 30%, rgba(36,255,217,0.8), rgba(122,240,255,0.2));
+    pointer-events:none;
+    transform:scale(.8);
+  }
+
+  /* ====== main area ====== */
+  .main{
+    min-height:calc(100vh - 56px);
+    padding-bottom: 120px;
+  }
+  .page{
+    display:none;
+    animation: fadeIn 320ms ease both;
+    margin-bottom:24px;
+  }
+  .page.active{ display:block; }
+
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
+
+  .card{
+    background:var(--glass);
+    border: 1px solid rgba(255,255,255,0.03);
+    padding:18px;
+    border-radius:12px;
+    box-shadow: 0 8px 20px rgba(2,7,13,0.6);
+  }
+
+  .row{display:flex;gap:12px;align-items:center}
+  input, select, textarea{background:transparent;border:1px solid rgba(255,255,255,0.04); padding:10px;border-radius:8px;color:inherit; font-size:14px}
+  input::placeholder, textarea::placeholder{color:var(--muted)}
+  button.btn{
+    background: linear-gradient(90deg,var(--accent),var(--accent-2));
+    padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:800;color:#022;
+    box-shadow: 0 6px 18px rgba(36,255,217,0.06), 0 0 30px rgba(36,255,217,0.06) inset;
+  }
+  button.ghost{ background:transparent;border:1px solid rgba(255,255,255,0.03); color:var(--muted); font-weight:700 }
+
+  h2{font-size:21px;margin-bottom:10px}
+  .small{ font-size:13px;color:var(--muted); }
+
+  /* ====== analysis area grid ====== */
+  .analyze-grid{
+    display:grid; grid-template-columns: 1fr 320px; gap:18px; align-items:start;
+  }
+  .preview{
+    min-height:240px;border-radius:10px; background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative;
+  }
+  .preview img{max-width:100%; max-height:280px; object-fit:cover; display:block}
+  .status-badge{ position:absolute; right:12px; top:12px; padding:10px 12px; border-radius:18px; font-weight:800; background: rgba(255,255,255,0.02); color:var(--muted) }
+
+  /* nutrients / history */
+  .nut{ padding:10px;border-radius:10px;background:rgba(255,255,255,0.015); text-align:center; }
+  .nut-grid{ display:grid; grid-template-columns: repeat(4,1fr); gap:10px; margin-top:12px; }
+
+  .history-list{ display:flex; flex-direction:column; gap:8px; margin-top:12px; max-height:320px; overflow:auto; padding-right:6px; }
+  .meal-card{ display:flex; gap:10px; align-items:center; padding:8px; border-radius:8px; }
+
+  /* chat */
+  .chat{ display:flex; flex-direction:column; gap:8px }
+  .chat-log{ max-height:300px; overflow:auto; display:flex; flex-direction:column; gap:8px; padding:8px; }
+  .chat-bubble{ padding:10px 12px; border-radius:10px; max-width:80%; line-height:1.3 }
+  .chat-bubble.user{ align-self:flex-end; background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03)); color:#001; font-weight:700 }
+  .chat-bubble.bot{ align-self:flex-start; background: linear-gradient(90deg, rgba(36,255,217,0.06), rgba(122,240,255,0.02)); color:#001; font-weight:700 }
+
+  /* footer */
+  footer{ margin-top:28px; padding-top:18px; border-top:1px solid rgba(255,255,255,0.02); color:var(--muted); display:flex; justify-content:space-between; align-items:center; }
+
+  /* neon cursor follower */
+  .cursor-follower{
+    position:fixed; left:0; top:0; width:36px; height:36px; border-radius:50%;
+    pointer-events:none; transform: translate(-50%,-50%); z-index:9999;
+    mix-blend-mode:screen;
+    box-shadow: 0 0 30px rgba(36,255,217,0.18), 0 0 60px rgba(122,240,255,0.06);
+    background: radial-gradient(circle at 35% 35%, rgba(36,255,217,0.95), rgba(122,240,255,0.28) 40%, rgba(255,255,255,0.02) 80%);
+    transition: transform 80ms linear, width 160ms ease, height 160ms ease, opacity 160ms linear;
+    opacity:0.9;
+  }
+
+  /* responsive */
+  @media (max-width:980px){
+    .wrap{ grid-template-columns: 1fr; padding:12px; gap:12px; }
+    .sidebar{ position:relative; height:auto; display:flex; flex-direction:row; overflow:auto; gap:8px; padding:12px }
+    nav{ flex-direction:row }
+    .analyze-grid{ grid-template-columns: 1fr }
+    .preview img { max-height:200px }
+    .cursor-follower{ width:28px; height:28px }
+  }
+
+</style>
+</head>
+<body>
+<div id="app" class="app">
+
+  <div class="wrap">
+    <!-- SIDEBAR -->
+    <aside class="sidebar card">
+      <div class="logo">
+        <!-- improved SVG logo -->
+        <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+          <defs>
+            <linearGradient id="g1" x1="0" x2="1">
+              <stop offset="0" stop-color="#24ffd9"/>
+              <stop offset="1" stop-color="#7af0ff"/>
+            </linearGradient>
+            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="6" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <rect rx="22" fill="#071827" width="120" height="120"/>
+          <g transform="translate(12,12)">
+            <circle cx="36" cy="36" r="30" fill="url(#g1)" fill-opacity="0.12" filter="url(#glow)"/>
+            <path d="M20 46c6-12 28-22 38-18 12 5 14 22 6 30-11 11-34 2-44-12" fill="none" stroke="url(#g1)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="62" y="78" font-size="18" fill="#dffcf6" font-weight="800">Meal</text>
+            <text x="62" y="96" font-size="18" fill="#9deee6" font-weight="800">Mess</text>
+          </g>
+        </svg>
+
+        <div>
+          <div class="brand">Meal Mess 2.0</div>
+          <div class="brand-sub">Fitness & Nutrition</div>
+        </div>
+      </div>
+
+      <nav id="mainNav" aria-label="Main navigation">
+        <button class="nav-btn" data-target="home"><div class="nav-ico">🏠</div>Home <div class="nav-arrow">➤</div></button>
+        <button class="nav-btn" data-target="analyze"> <div class="nav-ico">🍽️</div>Analyze <div class="nav-arrow">➤</div></button>
+        <button class="nav-btn" data-target="resultsCard"> <div class="nav-ico">📊</div>Results <div class="nav-arrow">➤</div></button>
+        <button class="nav-btn" data-target="diet"> <div class="nav-ico">🥗</div>Diet Plans <div class="nav-arrow">➤</div></button>
+        <button class="nav-btn" data-target="fitness"> <div class="nav-ico">🏋️</div>Fitness <div class="nav-arrow">➤</div></button>
+        <button class="nav-btn" data-target="doctor"> <div class="nav-ico">👩‍⚕️</div>Doctor Advice <div class="nav-arrow">➤</div></button>
+        <button class="nav-btn" data-target="ai"> <div class="nav-ico">🤖</div>AI Consultant <div class="nav-arrow">➤</div></button>
+        <button class="nav-btn" data-target="notepad"> <div class="nav-ico">📝</div>Notepad <div class="nav-arrow">➤</div></button>
+      </nav>
+
+      <div style="margin-top:auto;display:flex;gap:8px;align-items:center;justify-content:space-between">
+        <div style="display:flex;gap:8px;align-items:center">
+          <div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(90deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));display:grid;place-items:center;font-weight:800">U</div>
+          <div>
+            <div id="userBadge">Guest</div>
+            <div class="small">Local demo</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+          <div id="calProgress" style="font-weight:800">--%</div>
+          <button id="btn-login" class="btn ghost">Login / Register</button>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+
+      <!-- HOME -->
+      <section id="home" class="page active">
+        <div class="card">
+          <h2>Welcome back</h2>
+          <div class="small">Quick actions and recent activity</div>
+          <div style="height:12px"></div>
+          <div class="analyze-grid">
+            <div>
+              <div class="card" style="margin-bottom:12px">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <div><strong>Quick Analyze</strong><div class="small">Drag an image or open camera</div></div>
+                  <div class="status-badge" id="statusBadge">Idle</div>
+                </div>
+                <div style="height:12px"></div>
+                <div class="preview" id="previewBox">
+                  <div id="uploadText" class="small" style="padding:20px; text-align:center; color:var(--muted)">Drop an image or choose file</div>
+                  <img id="preview" style="display:none" alt="preview">
+                </div>
+                <div style="height:12px"></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <input type="file" id="fileInput" accept="image/*" style="display:none">
+                  <button class="btn" id="chooseFile">Choose Image</button>
+                  <button class="btn ghost" id="camBtn">📷 Camera</button>
+                  <button class="btn" id="analyzeBtn">Analyze</button>
+                  <button class="btn ghost" id="saveMeal">Save</button>
+                </div>
+                <div style="height:10px"></div>
+                <div class="small" id="analysisBrief">No analysis yet.</div>
+              </div>
+
+              <div class="card" style="margin-top:12px">
+                <h3>Profile</h3>
+                <div class="row" style="margin-top:8px">
+                  <input id="profileName" placeholder="Name">
+                  <input id="profileAge" placeholder="Age" style="width:90px">
+                </div>
+                <div style="height:8px"></div>
+                <div class="row">
+                  <input id="profileHeight" placeholder="Height cm">
+                  <input id="profileWeight" placeholder="Weight kg">
+                </div>
+                <div style="height:8px"></div>
+                <div class="row">
+                  <select id="profileGoal" style="width:170px">
+                    <option value="maintain">Maintain</option>
+                    <option value="gain">Gain</option>
+                    <option value="lose">Lose</option>
+                    <option value="diabetic">Diabetic</option>
+                  </select>
+                  <button class="btn" id="saveProfile">Save</button>
+                </div>
+                <div style="height:8px"></div>
+                <div class="small">Profile stored locally.</div>
+              </div>
+            </div>
+
+            <div>
+              <div class="card">
+                <h3>Today's Summary</h3>
+                <div style="display:flex;gap:12px;margin-top:8px">
+                  <div style="flex:1">
+                    <div class="small">Daily Target</div>
+                    <div id="calGoal" style="font-weight:900">-- kcal</div>
+                  </div>
+                  <div style="width:1px;background:rgba(255,255,255,0.02)"></div>
+                  <div style="width:90px;text-align:center">
+                    <div class="small">Progress</div>
+                    <div id="calProgressDisplay" style="font-weight:900">--%</div>
+                  </div>
+                </div>
+                <div style="height:12px"></div>
+                <div id="recentMeals" style="display:flex;gap:8px;flex-wrap:nowrap;overflow:auto"></div>
+                <div style="height:12px"></div>
+                <div class="small">Quick links</div>
+                <div style="display:flex;gap:8px;margin-top:8px">
+                  <button class="btn ghost" id="downloadMeals">Export</button>
+                  <button class="btn ghost" id="clearData">Clear Data</button>
+                </div>
+              </div>
+
+              <div class="card" style="margin-top:12px">
+                <h3>Featured Videos</h3>
+                <div style="height:160px; overflow:hidden; border-radius:10px; margin-top:8px; background:rgba(0,0,0,0.2)">
+                  <!-- sample embedded video -->
+                  <iframe width="100%" height="160" src="https://www.youtube.com/embed/--Ry2x1jzJ8" title="sample" frameborder="0" allowfullscreen></iframe>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ANALYZE -->
+      <section id="analyze" class="page">
+        <div class="card">
+          <h2>Analyze Meal</h2>
+          <div class="small">Upload an image, or use the camera. Then press Analyze.</div>
+          <div style="height:12px"></div>
+          <div class="card" style="background:transparent;border:none;padding:0;">
+            <div class="analyze-grid">
+              <div>
+                <div class="preview" id="anPreview">
+                  <div id="anUploadText" class="small" style="padding:20px; text-align:center; color:var(--muted)">No image selected</div>
+                  <img id="anPreviewImg" style="display:none" alt="analyze preview">
+                </div>
+
+                <div style="display:flex;gap:8px;margin-top:12px">
+                  <input type="file" id="fileInput2" accept="image/*" style="display:none">
+                  <button class="btn" id="chooseFile2">Choose Image</button>
+                  <button class="btn ghost" id="camBtn2">📷 Camera</button>
+                </div>
+
+                <div style="height:12px"></div>
+                <div style="display:flex;gap:8px">
+                  <button class="btn" id="analyzeBtn2">Analyze</button>
+                  <button class="btn ghost" id="saveMeal2">Save to History</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="card">
+                  <div id="analysisBrief2">No analysis yet.</div>
+                  <div class="nut-grid" id="nutrients"></div>
+                  <div style="height:8px"></div>
+                  <div id="healthiness" class="small"></div>
+                  <div style="height:12px"></div>
+                  <div><strong>Diet Suggestion</strong><div id="dietPlan" class="small" style="margin-top:6px"></div></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULTS -->
+      <section id="resultsCard" class="page">
+        <div class="card">
+          <h2>Saved Meals</h2>
+          <div class="small">Your saved meal history (local)</div>
+          <div class="history-list" id="historyList" style="margin-top:12px"></div>
+        </div>
+      </section>
+
+      <!-- DIET -->
+      <section id="diet" class="page">
+        <div class="card">
+          <h2>Diet Plans</h2>
+          <div class="small">Suggested structured diets based on your profile</div>
+          <div style="height:12px"></div>
+          <div id="dietTabs" style="display:flex;gap:8px;margin-bottom:10px">
+            <button class="tab nav-btn" data-type="gain">Gain</button>
+            <button class="tab nav-btn" data-type="lose">Lose</button>
+            <button class="tab nav-btn" data-type="diabetic">Diabetic</button>
+            <button class="tab nav-btn" data-type="maintain">Maintain</button>
+          </div>
+          <div id="dietCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px"></div>
+        </div>
+      </section>
+
+      <!-- FITNESS -->
+      <section id="fitness" class="page">
+        <div class="card">
+          <h2>Fitness</h2>
+          <div class="small">Generate a quick workout or keep a weekly plan</div>
+          <div style="height:12px"></div>
+          <div class="row">
+            <select id="workoutGoal">
+              <option value="fullbody">Full Body</option>
+              <option value="cardio">Cardio</option>
+              <option value="strength">Strength</option>
+              <option value="flex">Flexibility</option>
+            </select>
+            <button class="btn" id="genWorkout">Generate</button>
+          </div>
+          <div style="height:12px"></div>
+          <div id="workoutPlan" class="small"></div>
+          <div style="height:12px"></div>
+          <div id="weeklySchedule" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px"></div>
+        </div>
+      </section>
+
+      <!-- DOCTOR -->
+      <section id="doctor" class="page">
+        <div class="card">
+          <h2>Doctor Advice</h2>
+          <div class="small">Send a message (local demo) or view quick tips</div>
+          <div style="height:12px"></div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <div style="flex:1">
+              <input id="docName" placeholder="Your name">
+              <div style="height:8px"></div>
+              <input id="docEmail" placeholder="Your email">
+              <div style="height:8px"></div>
+              <textarea id="docMessage" placeholder="Describe issue..." rows="4" style="width:100%"></textarea>
+              <div style="height:8px"></div>
+              <div style="display:flex;gap:8px">
+                <button class="btn" id="sendDoctor">Send</button>
+                <button class="btn ghost" id="quickAdvice">Common Tips</button>
+              </div>
+            </div>
+            <div style="width:320px">
+              <h4>Common Tips</h4>
+              <ul style="color:var(--muted)">
+                <li>Monitor portion sizes.</li>
+                <li>Prefer whole grains & fibrous veg.</li>
+                <li>See a professional for serious concerns.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI CONSULTANT -->
+      <section id="ai" class="page">
+        <div class="card">
+          <h2>AI Consultant</h2>
+          <div class="small">Interactive simulated assistant — try asking for meal suggestions, quick workouts or nutrition tips.</div>
+          <div style="height:12px"></div>
+          <div class="chat card" style="padding:12px">
+            <div class="chat-log" id="aiLog" aria-live="polite"></div>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <input id="aiInput" placeholder="Ask nutrition, exercise, or habit questions..." />
+              <button class="btn" id="aiSend">Ask</button>
+              <button class="btn ghost" id="aiSuggest">Suggest</button>
+            </div>
+            <div style="height:10px"></div>
+            <div class="small">Tip: try "I want to gain weight" or "low-carb dinner ideas"</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- NOTEPAD -->
+      <section id="notepad" class="page">
+        <div class="card">
+          <h2>Notepad</h2>
+          <div class="small">Notes saved locally. Good for meal logs or quick reminders.</div>
+          <div style="height:12px"></div>
+          <textarea id="noteArea" placeholder="Write your notes..." rows="8" style="width:100%;"></textarea>
+          <div style="height:8px"></div>
+          <div style="display:flex;gap:8px">
+            <button class="btn" id="saveNote">Save Note</button>
+            <button class="btn ghost" id="clearNote">Clear</button>
+            <div style="flex:1"></div>
+            <div id="noteSaved" style="display:none;color:var(--accent-2);font-weight:700">Saved ✓</div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <div style="font-weight:800">© <span id="year"></span> Meal Mess</div>
+        <div style="margin-top:6px;color:var(--muted)">Demo site — replace media and links for production.</div>
+      </footer>
+
+    </main>
+  </div>
+
+</div>
+
+<!-- Neon cursor follower -->
+<div class="cursor-follower" id="cursorFollower" aria-hidden="true"></div>
+
+<script>
+/* ============================
+   Storage keys & helpers
+   ============================ */
+const STORAGE = {
+  USERS: 'mealmess_users_v5',
+  PROFILE: 'mealmess_profile_v5',
+  MEALS: 'mealmess_meals_v5',
+  DOCTORS: 'mealmess_doctors_v5',
+  NOTES: 'mealmess_notes_v5'
+};
+function save(k,v){ if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,JSON.stringify(v)); }
+function load(k){ const r = localStorage.getItem(k); return r ? JSON.parse(r) : null; }
+
+/* ============================
+   Init UI references
+   ============================ */
+document.getElementById('year').textContent = new Date().getFullYear();
+const navButtons = Array.from(document.querySelectorAll('#mainNav .nav-btn'));
+const pages = Array.from(document.querySelectorAll('.page'));
+let currentUser = null;
+
+/* ============================
+   Hash routing (single-file pages)
+   ============================ */
+function setActiveNavFor(targetId){
+  navButtons.forEach(b => {
+    const t = b.dataset.target;
+    b.classList.toggle('active', t === targetId);
+  });
+}
+function showPage(id){
+  pages.forEach(p => p.classList.toggle('active', p.id === id));
+  setActiveNavFor(id);
+  // scroll top smoothly
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+navButtons.forEach(btn => btn.addEventListener('click', ()=> {
+  const t = btn.dataset.target;
+  // route by updating hash
+  location.hash = t;
+}));
+
+function handleHash(){
+  const target = location.hash ? location.hash.replace('#','') : 'home';
+  // if unknown, fallback
+  const el = document.getElementById(target) || document.getElementById('home');
+  showPage(el.id);
+  // small visual pulse on sidebar active
+  const activeBtn = document.querySelector(`#mainNav .nav-btn[data-target="${el.id}"]`);
+  if(activeBtn){
+    activeBtn.animate([{transform:'scale(1)'},{transform:'scale(1.02)'},{transform:'scale(1)'}], {duration:300});
+  }
+}
+window.addEventListener('hashchange', handleHash);
+handleHash(); // initial
+
+/* ============================
+   Simple auth modal (lightweight)
+   ============================ */
+const loginBtn = document.getElementById('btn-login');
+loginBtn.addEventListener('click', openAuth);
+function openAuth(){
+  const existing = document.getElementById('authModalBox');
+  if(existing){ existing.style.display='flex'; return; }
+  const modal = document.createElement('div');
+  modal.id='authModalBox';
+  modal.style.position='fixed';
+  modal.style.left='0'; modal.style.top='0'; modal.style.right='0'; modal.style.bottom='0';
+  modal.style.display='flex'; modal.style.alignItems='center'; modal.style.justifyContent='center';
+  modal.style.background='rgba(0,0,0,0.6)'; modal.style.zIndex='9999';
+  modal.innerHTML = `
+    <div class="card" style="width:420px;max-width:92%;padding:18px">
+      <h3>Sign in or Register</h3>
+      <div class="small" style="margin-bottom:8px">Use a username & password (local demo)</div>
+      <input id="authName" placeholder="Name (optional)"/><div style="height:8px"></div>
+      <input id="authEmail" placeholder="Email" /><div style="height:8px"></div>
+      <input id="authUser" placeholder="Username" /><div style="height:8px"></div>
+      <input id="authPass" placeholder="Password" type="password" />
+      <div style="height:12px"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn ghost" id="closeAuthBtn">Close</button>
+        <button class="btn" id="authRegister">Register</button>
+        <button class="btn" id="authLogin">Login</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  document.getElementById('closeAuthBtn').addEventListener('click', ()=> modal.remove());
+  document.getElementById('authRegister').addEventListener('click', ()=> {
+    const u = document.getElementById('authUser').value.trim();
+    const p = document.getElementById('authPass').value;
+    const n = document.getElementById('authName').value.trim();
+    const e = document.getElementById('authEmail').value.trim();
+    if(!u || !p || !e){ alert('Enter username, password and email'); return; }
+    const users = load(STORAGE.USERS) || {};
+    if(users[u]){ alert('User exists. Pick another username.'); return; }
+    users[u] = { pass:p, name:n, email:e };
+    save(STORAGE.USERS, users);
+    alert('Registered. Now login.');
+  });
+  document.getElementById('authLogin').addEventListener('click', ()=> {
+    const u = document.getElementById('authUser').value.trim();
+    const p = document.getElementById('authPass').value;
+    if(!u||!p){ alert('Enter username & password'); return; }
+    const users = load(STORAGE.USERS) || {};
+    if(users[u] && users[u].pass === p){
+      currentUser = u;
+      loginBtn.textContent = 'Logout';
+      loginBtn.onclick = logout;
+      document.getElementById('userBadge').textContent = users[u].name || u;
+      modal.remove();
+      loadProfileToUI();
+      renderHistory(); renderFoodThumbs();
+      alert('Logged in as ' + u);
+    } else alert('Invalid credentials');
+  });
+}
+function logout(){
+  currentUser = null;
+  document.getElementById('btn-login').textContent = 'Login / Register';
+  document.getElementById('btn-login').onclick = openAuth;
+  document.getElementById('userBadge').textContent = 'Guest';
+  location.hash = 'home';
+}
+
+/* ============================
+   Drag & drop & file inputs
+   ============================ */
+const fileInput = document.getElementById('fileInput');
+const chooseFile = document.getElementById('chooseFile');
+const preview = document.getElementById('preview');
+const uploadText = document.getElementById('uploadText');
+const statusBadge = document.getElementById('statusBadge');
+let camStream = null, currentImageDataUrl = null, currentAnalysis = null;
+
+chooseFile.addEventListener('click', ()=> fileInput.click());
+fileInput.addEventListener('change', async (e)=> {
+  const f = e.target.files[0]; if(!f) return;
+  currentImageDataUrl = await readFileAsDataURL(f);
+  preview.src = currentImageDataUrl; preview.style.display='block'; uploadText.style.display='none';
+  setStatus('Image loaded','linear-gradient(90deg,#fff1a8,#d0ff9a)');
+});
+
+function readFileAsDataURL(file){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=rej; fr.readAsDataURL(file); }); }
+
+document.getElementById('camBtn').addEventListener('click', async ()=> {
+  const btn = document.getElementById('camBtn');
+  if(camStream){ camStream.getTracks().forEach(t => t.stop()); camStream = null; btn.textContent='📷 Camera'; uploadText.innerHTML = 'Camera stopped'; preview.style.display='none'; return; }
+  try{
+    camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}, audio:false});
+    const v = document.createElement('video'); v.autoplay=true; v.playsInline=true; v.muted=true; v.srcObject = camStream; v.style.width='100%'; v.style.height='100%';
+    uploadText.innerHTML=''; uploadText.appendChild(v); btn.textContent='Stop Camera';
+    // allow capture on analyze: take a frame when analyzing
+  }catch(err){ alert('Camera not available: ' + err.message); }
+});
+
+function setStatus(text,color){ statusBadge.textContent = text; if(color) statusBadge.style.background = color; }
+
+/* ============================
+   Mock image analysis (improved)
+   ============================ */
+function mockAnalyzeImage(dataUrl){
+  return new Promise((resolve)=>{
+    const img = new Image(); img.crossOrigin='Anonymous';
+    img.onload = ()=>{
+      const c = document.createElement('canvas'); c.width = Math.min(img.width,320); c.height = Math.min(img.height,320);
+      const ctx = c.getContext('2d'); ctx.drawImage(img,0,0,c.width,c.height);
+      const imgData = ctx.getImageData(0,0,c.width,c.height).data;
+      let r=0,g=0,b=0,count=0;
+      for(let i=0;i<imgData.length;i+=32){ r+=imgData[i]; g+=imgData[i+1]; b+=imgData[i+2]; count++; }
+      const avgR = Math.round(r/count), avgG = Math.round(g/count), avgB = Math.round(b/count);
+      const brightness = Math.round((avgR+avgG+avgB)/3);
+      const calories = Math.max(60, Math.min(1200, Math.round(1200 - brightness*3.4)));
+      const protein = Math.max(2, Math.round(calories * (0.16 + (avgR/255 - 0.5)*0.08)));
+      const fat = Math.max(1, Math.round(calories * (0.30 + (avgB/255 - 0.5)*0.1)));
+      const carbs = Math.max(5, Math.round((calories - (protein*4 + fat*9))/4));
+      const isHealthy = (calories<650 && fat<22);
+      resolve({calories, protein, fat, carbs, isHealthy, avgColor:{avgR,avgG,avgB}});
+    };
+    img.onerror = ()=> resolve({calories:0,protein:0,fat:0,carbs:0,isHealthy:false});
+    img.src = dataUrl;
+  });
+}
+
+/* Analyze button (home) */
+document.getElementById('analyzeBtn').addEventListener('click', async ()=>{
+  if(!currentImageDataUrl){ alert('Please choose or capture an image first.'); return; }
+  setStatus('Analyzing...', 'linear-gradient(90deg,#fff1a8,#d0ff9a)');
+  const res = await mockAnalyzeImage(currentImageDataUrl);
+  currentAnalysis = res; displayAnalysis(res); setStatus('Analysis complete','linear-gradient(90deg,#d3ffd6,#b9ff6c)');
+  location.hash = 'resultsCard';
+});
+
+/* Save meal (home) */
+document.getElementById('saveMeal').addEventListener('click', ()=>{
+  if(!currentAnalysis || !currentImageDataUrl){ alert('Analyze a meal first'); return; }
+  if(!confirm('Save this analyzed meal to local history?')) return;
+  const meals = load(STORAGE.MEALS) || [];
+  meals.unshift({id:Date.now(), date: new Date().toISOString(), analysis: currentAnalysis, image: currentImageDataUrl});
+  save(STORAGE.MEALS, meals);
+  setStatus('Saved','linear-gradient(90deg,#d3ffd6,#b9ff6c)');
+  renderHistory(); renderFoodThumbs(); updateCalorieProgressDisplay();
+});
+
+/* display analysis on UI */
+function displayAnalysis(data){
+  document.getElementById('analysisBrief').innerHTML = `<strong>Estimated:</strong> ${data.calories} kcal • Protein ${data.protein} g • Carbs ${data.carbs} g • Fat ${data.fat} g`;
+  const nutrients = document.getElementById('nutrients'); if(nutrients){ nutrients.innerHTML=''; ['Calories','Protein','Fat','Carbs'].forEach(label=>{
+    const val = label==='Calories'? data.calories + ' kcal' : label==='Protein'? data.protein + ' g' : label==='Fat'? data.fat + ' g' : data.carbs + ' g';
+    const d = document.createElement('div'); d.className='nut'; d.innerHTML = `<div style="font-weight:800">${val}</div><div class="small">${label}</div>`;
+    nutrients.appendChild(d);
+  }); }
+  const hEl = document.getElementById('healthiness'); if(hEl) hEl.textContent = data.isHealthy ? 'Looks relatively healthy ✅' : 'High in calories/fat — consider lighter choices ⚠️';
+  const prof = load(STORAGE.PROFILE); if(document.getElementById('dietPlan')) document.getElementById('dietPlan').textContent = prof ? generateDietPlan(prof, data) : 'Save a profile to get suggestions.';
+  if(prof) document.getElementById('calGoal').textContent = Math.round(calculateDailyTarget(prof)) + ' kcal';
+  renderHistory(); renderFoodThumbs(); updateCalorieProgressDisplay();
+}
+
+/* ============================
+   Results/History
+   ============================ */
+function renderHistory(){
+  const meals = load(STORAGE.MEALS) || []; const container = document.getElementById('historyList'); if(!container) return; container.innerHTML='';
+  meals.slice(0,50).forEach(m=>{
+    const el = document.createElement('div'); el.className='meal-card card';
+    el.style.display='flex'; el.style.gap='12px'; el.style.alignItems='center'; el.style.padding='8px';
+    el.style.borderRadius='8px';
+    el.innerHTML = `<img src="${m.image}" style="width:64px;height:64px;border-radius:8px;object-fit:cover"><div style="flex:1"><div style="font-weight:800">${m.analysis.calories} kcal</div><div class="small">${new Date(m.date).toLocaleString()}</div></div><div><button class="btn ghost" data-id="${m.id}">Delete</button></div>`;
+    container.appendChild(el);
+  });
+  container.querySelectorAll('button[data-id]').forEach(b=> b.addEventListener('click', (e)=>{ const id = Number(e.target.dataset.id); let arr = load(STORAGE.MEALS) || []; arr = arr.filter(x=> x.id !== id); save(STORAGE.MEALS, arr); renderHistory(); updateCalorieProgressDisplay(); }));
+}
+document.getElementById('downloadMeals').addEventListener('click', ()=>{ const meals = load(STORAGE.MEALS) || []; const blob = new Blob([JSON.stringify(meals,null,2)],{type:'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download='meals.json'; a.click(); URL.revokeObjectURL(a.href); });
+document.getElementById('clearData').addEventListener('click', ()=>{ if(confirm('Clear profile & meals?')){ localStorage.removeItem(STORAGE.PROFILE); localStorage.removeItem(STORAGE.MEALS); location.reload(); }});
+
+/* thumbnails */
+function renderFoodThumbs(){
+  const meals = load(STORAGE.MEALS) || []; const holder = document.getElementById('recentMeals'); if(!holder) return; holder.innerHTML='';
+  meals.slice(0,5).forEach(m => {
+    const img = document.createElement('img'); img.src = m.image; img.style.width='72px'; img.style.height='58px'; img.style.objectFit='cover'; img.style.borderRadius='8px'; img.style.border='3px solid rgba(255,255,255,0.02)'; holder.appendChild(img);
+  });
+}
+
+/* ============================
+   Profile handling & BMI
+   ============================ */
+document.getElementById('saveProfile').addEventListener('click', ()=> {
+  const prof = { name: document.getElementById('profileName').value || 'Me', age: Number(document.getElementById('profileAge').value)||25, height: Number(document.getElementById('profileHeight').value)||170, weight: Number(document.getElementById('profileWeight').value)||65, goal: document.getElementById('profileGoal').value||'maintain', savedAt: new Date().toISOString() };
+  save(STORAGE.PROFILE, prof); alert('Profile saved'); loadProfileToUI(); updateCalorieProgressDisplay(); updateBMIandChart();
+});
+function loadProfileToUI(){ const p = load(STORAGE.PROFILE); if(!p) return; document.getElementById('profileName').value = p.name||''; document.getElementById('profileAge').value = p.age||''; document.getElementById('profileHeight').value = p.height||''; document.getElementById('profileWeight').value = p.weight||''; document.getElementById('profileGoal').value = p.goal||'maintain'; document.getElementById('userBadge').textContent = p.name || currentUser || 'You'; if(document.getElementById('calGoal')) document.getElementById('calGoal').textContent = Math.round(calculateDailyTarget(p)) + ' kcal'; }
+function calculateDailyTarget(p){ const bmr = 10*p.weight + 6.25*p.height - 5*p.age + 5; let factor = 1.4; let target = bmr*factor; if(p.goal==='gain') target += 400; if(p.goal==='lose') target -= 500; if(p.goal==='diabetic') target = Math.max(1400, target-200); return target; }
+
+function updateCalorieProgressDisplay(){
+  const prof = load(STORAGE.PROFILE); const meals = load(STORAGE.MEALS) || []; const today = new Date().toISOString().slice(0,10);
+  const todayMeals = meals.filter(m => m.date.slice(0,10) === today);
+  const total = todayMeals.reduce((s,m)=> s + (m.analysis?.calories || 0), 0);
+  const target = prof ? calculateDailyTarget(prof) : 2000;
+  const pct = Math.min(100, Math.round((total/target)*100));
+  if(document.getElementById('calProgress')) document.getElementById('calProgress').textContent = pct + '%';
+  if(document.getElementById('calProgressDisplay')) document.getElementById('calProgressDisplay').textContent = pct + '%';
+  if(document.getElementById('calGoal')) document.getElementById('calGoal').textContent = (target?Math.round(target):'--') + ' kcal';
+}
+
+/* BMI chart placeholder (kept simple) */
+function updateBMIandChart(){ /* kept minimal for now */ }
+updateCalorieProgressDisplay();
+
+/* ============================
+   Diet render & weekly
+   ============================ */
+let activeDietTab = 'gain';
+document.querySelectorAll('#dietTabs .tab').forEach(t => t.addEventListener('click', (e) => {
+  document.querySelectorAll('#dietTabs .tab').forEach(x=> x.classList.remove('active'));
+  e.target.classList.add('active');
+  activeDietTab = e.target.dataset.type;
+  renderDietCards(activeDietTab);
+}));
+function renderDietCards(type){
+  const target = document.getElementById('dietCards'); if(!target) return;
+  const items = {
+    gain: [{title:'High-Cal Smoothie', desc:'Banana, peanut butter, milk, oats'},{title:'Protein Bowl', desc:'Rice, beans, tempeh, avocado'}],
+    lose: [{title:'Grilled Fish + Quinoa', desc:'Lean protein + veggies'},{title:'Salad Bowl', desc:'Leafy greens, chickpeas, lemon dressing'}],
+    diabetic: [{title:'Low-GI Oats',desc:'Steel-cut oats with nuts'},{title:'Grilled Chicken Salad',desc:'Balanced carbs & protein'}],
+    maintain: [{title:'Balanced Plate',desc:'Half veggies, quarter protein, quarter carbs'},{title:'Yogurt & Berries',desc:'Light snack'}]
+  };
+  target.innerHTML = '';
+  (items[type]||[]).forEach(it => {
+    const el = document.createElement('div'); el.className='card';
+    el.style.padding='12px'; el.style.borderRadius='10px';
+    el.innerHTML = `<strong>${it.title}</strong><div class="small">${it.desc}</div>`;
+    target.appendChild(el);
+  });
+}
+renderDietCards('gain');
+
+function renderWeekly(){
+  const wk = document.getElementById('weeklySchedule'); if(!wk) return; wk.innerHTML=''; ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(d=>{
+    const el = document.createElement('div'); el.className='card';
+    el.style.padding='8px'; el.style.borderRadius='8px';
+    el.innerHTML = `<strong>${d}</strong><div class="small">B: Oats<br>L: Salad<br>D: Veg curry</div>`;
+    wk.appendChild(el);
+  });
+}
+renderWeekly();
+
+/* ============================
+   Workout generator
+   ============================ */
+document.getElementById('genWorkout').addEventListener('click', ()=>{
+  const goal = document.getElementById('workoutGoal').value;
+  const plans = {
+    fullbody: ['5-min warmup','3x10 squats','3x10 push-ups','3x10 rows','5-min cooldown'],
+    cardio: ['10-min jog','4x30s sprints','5-min cool down'],
+    strength: ['5-min warmup','4x6 weighted squats','4x6 deadlifts','core 3x15'],
+    flex: ['10-min yoga flow','5-min deep stretches','breathing 3-min']
+  };
+  const plan = plans[goal] || plans.fullbody;
+  document.getElementById('workoutPlan').innerHTML = '<ul class="small">'+plan.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+});
+
+/* ============================
+   AI consultant (better interactive)
+   ============================ */
+const aiLog = document.getElementById('aiLog'), aiInput = document.getElementById('aiInput');
+document.getElementById('aiSend').addEventListener('click', ()=> aiAsk());
+document.getElementById('aiSuggest').addEventListener('click', ()=> {
+  const quick = ["Protein-rich snack ideas", "Low-carb dinner options", "Quick 15-min workout", "Smoothie for gaining weight"];
+  appendAI('user', quick[Math.floor(Math.random()*quick.length)]);
+  setTimeout(()=> appendAI('bot', aiResponse(quick[Math.floor(Math.random()*quick.length)]), true), 400);
+});
+function aiAsk(){
+  const q = aiInput.value.trim(); if(!q) return;
+  appendAI('user', q); aiInput.value='';
+  setTimeout(()=> { const resp = aiResponse(q); appendAI('bot', resp, true); }, 500);
+}
+function appendAI(who, text, typing=false){
+  const el = document.createElement('div'); el.className = 'chat-bubble ' + (who==='bot' ? 'bot':'user');
+  if(!typing){ el.textContent = text; aiLog.appendChild(el); aiLog.scrollTop = aiLog.scrollHeight; return; }
+  aiLog.appendChild(el); let i=0; function t(){ if(i<text.length){ el.textContent += text.charAt(i); i++; aiLog.scrollTop = aiLog.scrollHeight; setTimeout(t,12); } }
+  t();
+}
+function aiResponse(q){
+  q = (q||'').toLowerCase();
+  const prof = load(STORAGE.PROFILE);
+  // keyword pattern rules (simple but helpful)
+  if(q.includes('gain') || q.includes('weight up') || q.includes('bulk')){
+    return "To gain weight: increase calorie intake by ~300-500 kcal daily. Add protein snacks (eggs, paneer), nut butters, full-fat milk/smoothies. Strength training 3x/week helps convert calories to muscle.";
+  }
+  if(q.includes('lose') || q.includes('cut') || q.includes('deficit')){
+    return "To lose weight: aim for ~500 kcal deficit, focus on high-protein meals & fibrous veggies. Avoid sugary drinks and prefer whole grains.";
+  }
+  if(q.includes('low-carb') || q.includes('keto') || q.includes('carb')){
+    return "Low-carb options: salads with lean protein, cauliflower rice, eggs & vegetables. Monitor portions of starchy carbs.";
+  }
+  if(q.includes('protein') || q.includes('protein-rich')){
+    return "Protein sources: eggs, dairy, legumes, tofu, paneer, chicken, fish. Aim for ~1.2-1.6g/kg if training.";
+  }
+  if(q.includes('workout') || q.includes('exercise') || q.includes('routine')){
+    return "Quick routine: 5-min warmup, compound lifts (squats/rows/push-ups) 3 sets, core work 2-3 sets. Finish with stretch.";
+  }
+  if(q.includes('diabetic') || q.includes('sugar') || q.includes('blood')){
+    return "For diabetes: favour low-GI carbs, consistent meal times, monitor carbs and consult a doctor for medication adjustments.";
+  }
+  // fallback: personalized suggestion if profile exists
+  if(prof){
+    return `Hi ${prof.name || 'there'} — based on your goal (${prof.goal}) try: ${prof.goal === 'gain' ? 'add caloric snacks & strength training.' : prof.goal === 'lose' ? 'calorie control and high protein.' : 'balanced meals and consistent activity.'}`;
+  }
+  // random helpful tip
+  const tips = [
+    "Include protein with each meal — eggs, paneer, lentils.",
+    "Short walks after meals help digestion.",
+    "For weight gain, add smoothies with nut butter.",
+    "Hydration is key — aim for 2-3L per day depending on activity."
+  ];
+  return tips[Math.floor(Math.random()*tips.length)] + " (Simulated advice.)";
+}
+
+/* ============================
+   Doctor message store
+   ============================ */
+document.getElementById('sendDoctor').addEventListener('click', ()=>{
+  const n = document.getElementById('docName').value.trim();
+  const e = document.getElementById('docEmail').value.trim();
+  const m = document.getElementById('docMessage').value.trim();
+  if(!n||!e||!m){ alert('Fill name, email, message'); return; }
+  const arr = load(STORAGE.DOCTORS) || []; arr.unshift({id:Date.now(), name:n, email:e, msg:m, at:new Date().toISOString()}); save(STORAGE.DOCTORS, arr);
+  alert('Message stored locally (demo).');
+  document.getElementById('docName').value=''; document.getElementById('docEmail').value=''; document.getElementById('docMessage').value='';
+});
+
+/* ============================
+   Notepad local save
+   ============================ */
+const noteArea = document.getElementById('noteArea'), noteSaved = document.getElementById('noteSaved');
+document.getElementById('saveNote').addEventListener('click', ()=> {
+  const text = noteArea.value.trim();
+  save(STORAGE.NOTES, {text, at: new Date().toISOString()});
+  noteSaved.style.display = 'block';
+  setTimeout(()=> noteSaved.style.display='none', 1400);
+});
+document.getElementById('clearNote').addEventListener('click', ()=> { if(confirm('Clear note?')){ noteArea.value=''; save(STORAGE.NOTES, null); }});
+(function loadNote(){ const n = load(STORAGE.NOTES); if(n && n.text) noteArea.value = n.text; })();
+
+/* ============================
+   Diet helper
+   ============================ */
+function generateDietPlan(profile, analysis){
+  const plan = [];
+  if(profile.goal === 'gain'){ plan.push('Increase calories by ~400 kcal with protein snacks.'); plan.push('Add nuts, smoothies.'); }
+  else if(profile.goal === 'lose'){ plan.push('Aim for ~500 kcal deficit. Focus on veggies & lean protein.'); }
+  else if(profile.goal === 'diabetic'){ plan.push('Prefer low-GI carbs and monitor portions.'); }
+  else { plan.push('Balanced meals with protein, carbs & healthy fats.'); }
+  plan.push(`This meal ~${analysis.calories} kcal. ${analysis.isHealthy ? 'Seems balanced.' : 'Consider lighter options.'}`);
+  return plan.join(' ');
+}
+
+/* ============================
+   Analysis area (analyze page) file inputs
+   ============================ */
+const fileInput2 = document.getElementById('fileInput2'), chooseFile2 = document.getElementById('chooseFile2'), anPreviewImg = document.getElementById('anPreviewImg'), anUploadText = document.getElementById('anUploadText');
+chooseFile2.addEventListener('click', ()=> fileInput2.click());
+fileInput2.addEventListener('change', async (e)=>{ const f = e.target.files[0]; if(!f) return; currentImageDataUrl = await readFileAsDataURL(f); anPreviewImg.src = currentImageDataUrl; anPreviewImg.style.display='block'; anUploadText.style.display='none'; setStatus('Image loaded','linear-gradient(90deg,#fff1a8,#d0ff9a)'); });
+
+document.getElementById('analyzeBtn2').addEventListener('click', async ()=>{
+  if(!currentImageDataUrl){ alert('Choose an image first'); return; }
+  setStatus('Analyzing...', 'linear-gradient(90deg,#fff1a8,#d0ff9a)');
+  const res = await mockAnalyzeImage(currentImageDataUrl);
+  currentAnalysis = res; displayAnalysis(res); setStatus('Analysis complete','linear-gradient(90deg,#d3ffd6,#b9ff6c)');
+});
+
+document.getElementById('saveMeal2').addEventListener('click', ()=> {
+  if(!currentAnalysis || !currentImageDataUrl){ alert('Analyze a meal first'); return; }
+  const meals = load(STORAGE.MEALS) || [];
+  meals.unshift({id:Date.now(), date:new Date().toISOString(), analysis: currentAnalysis, image: currentImageDataUrl});
+  save(STORAGE.MEALS, meals);
+  setStatus('Saved','linear-gradient(90deg,#d3ffd6,#b9ff6c)');
+  renderHistory(); renderFoodThumbs(); updateCalorieProgressDisplay();
+});
+
+/* ============================
+   Misc init
+   ============================ */
+(function init(){
+  renderHistory(); renderFoodThumbs(); renderDietCards('gain'); renderWeekly(); updateCalorieProgressDisplay(); loadProfileToUI();
+})();
+
+/* ============================
+   Neon cursor follower
+   ============================ */
+const follower = document.getElementById('cursorFollower');
+let fx = 0, fy = 0, tx = window.innerWidth/2, ty = window.innerHeight/2;
+window.addEventListener('mousemove', (e)=> { tx = e.clientX; ty = e.clientY; follower.style.opacity = 1; follower.style.transform = `translate(${tx}px, ${ty}px) translate(-50%,-50%)`; });
+window.addEventListener('mouseleave', ()=> follower.style.opacity = 0.1);
+window.addEventListener('mousedown', ()=> { follower.style.transform += ' scale(.85)'; follower.style.transition = 'transform 80ms'; });
+window.addEventListener('mouseup', ()=> { follower.style.transform = follower.style.transform.replace(' scale(.85)',''); });
+
+/* ===== small UX: keyboard enter sends AI query ===== */
+aiInput.addEventListener('keydown', (e)=> { if(e.key === 'Enter') { aiAsk(); } });
+
+/* Prevent accidental blank big area by making main min-height */
+document.addEventListener('DOMContentLoaded', ()=> {
+  document.querySelector('.main').style.minHeight = (window.innerHeight - 80) + 'px';
+});
+</script>
+</body>
+</html>
